@@ -196,12 +196,31 @@ def odinstaluj_wtyczki(wybrane, cele):
 # --------------------------------------------------------------------------
 
 def sprawdz_narzedzia():
+    import subprocess
     print("\nOpcjonalne narzędzia zewnętrzne (dla wtyczek AI / OCR):")
 
+    if os.name == "nt":
+        venv_py = os.path.expandvars(r"%LOCALAPPDATA%\WtyczkiGimp\venv\Scripts\python.exe")
+    else:
+        venv_py = os.path.expanduser("~/.local/share/WtyczkiGimp/venv/bin/python")
+    ma_venv = os.path.isfile(venv_py)
+    if ma_venv:
+        print(f"  [OK] Środowisko AI (venv): {venv_py}")
+
     def _check_pkg(mod):
+        if ma_venv:
+            try:
+                r = subprocess.run(
+                    [venv_py, "-c", f"import importlib.util, sys; sys.exit(0 if importlib.util.find_spec({mod!r}) else 1)"],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15
+                )
+                if r.returncode == 0:
+                    return True
+            except Exception:
+                pass
         try:
-            __import__(mod)
-            return True
+            import importlib.util
+            return importlib.util.find_spec(mod) is not None
         except Exception:
             return False
 

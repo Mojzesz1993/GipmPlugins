@@ -635,10 +635,18 @@ def znajdz_program(nazwy, gfile=None, kandydaci=()):
 
 def znajdz_pythona(gfile=None):
     """Zwraca polecenie (listę) uruchamiające zewnętrzny Python 3 użytkownika
-    (NIE Pythona GIMP-a, który nie ma bibliotek AI), albo None."""
+    (NIE Pythona GIMP-a, który nie ma bibliotek AI), albo None.
+    Najpierw sprawdza dedykowane środowisko WtyczkiGimp (venv)."""
     p = sciezka_pliku(gfile)
     if p and os.path.isfile(p):
         return [p]
+    # Dedykowany venv dla wtyczek AI (Windows / Linux / macOS)
+    if os.name == "nt":
+        venv_py = os.path.expandvars(r"%LOCALAPPDATA%\WtyczkiGimp\venv\Scripts\python.exe")
+    else:
+        venv_py = os.path.expanduser("~/.local/share/WtyczkiGimp/venv/bin/python")
+    if os.path.isfile(venv_py):
+        return [venv_py]
     if os.name == "nt":
         py = shutil.which("py")
         if py and _poza_gimpem(py):
