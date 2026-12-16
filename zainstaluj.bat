@@ -1,8 +1,25 @@
 @echo off
 setlocal enabledelayedexpansion
-rem Instalator wszystkich wtyczek z repozytorium WtyczkiGimp dla GIMP 3.x (Windows)
+chcp 65001 >nul 2>&1
+rem Spojny instalator wszystkich wtyczek WtyczkiGimp dla GIMP 3.x (Windows)
+rem Uruchamia instalator.py (interaktywne menu + flagi CLI); bez Pythona uzywa trybu awaryjnego.
 
 set "ROOT=%~dp0"
+
+where py >nul 2>&1
+if !errorlevel! equ 0 (
+  py -3 "%ROOT%instalator.py" %*
+  exit /b !errorlevel!
+)
+
+where python >nul 2>&1
+if !errorlevel! equ 0 (
+  python "%ROOT%instalator.py" %*
+  exit /b !errorlevel!
+)
+
+rem --- Tryb awaryjny bez systemowego Pythona (instaluje wszystkie wtyczki) ---
+echo Nie znaleziono systemowego Pythona - uruchamiam szybka instalacje wszystkich wtyczek...
 set "PLUGINS=inteligentne-kadrowanie usuwanie-tla upscaling zdjecie-na-tekst automatyczne-zaznaczanie halftone ascii-art mozaika stippling wzory-bezszwowe generatory"
 
 set FOUND=0
@@ -10,13 +27,11 @@ for /d %%V in ("%APPDATA%\GIMP\3.*") do (
   set "PL=%%V\plug-ins"
   if not exist "!PL!" mkdir "!PL!"
 
-  rem Wspolny modul pomocniczy
   if exist "%ROOT%wspolne\gimp_pomoc.py" (
     if not exist "!PL!\wspolne" mkdir "!PL!\wspolne"
     copy /Y "%ROOT%wspolne\gimp_pomoc.py" "!PL!\wspolne\" >nul
   )
 
-  rem Wtyczki z glownego katalogu
   for %%P in (%PLUGINS%) do (
     if exist "%ROOT%%%P\%%P.py" (
       if not exist "!PL!\%%P" mkdir "!PL!\%%P"
@@ -25,7 +40,6 @@ for /d %%V in ("%APPDATA%\GIMP\3.*") do (
     )
   )
 
-  rem WektoryWGimp
   if exist "%ROOT%WektoryWGimp\wektoryzacja-eksport\wektoryzacja-eksport.py" (
     if not exist "!PL!\wektoryzacja-eksport" mkdir "!PL!\wektoryzacja-eksport"
     copy /Y "%ROOT%WektoryWGimp\wektoryzacja-eksport\*.py" "!PL!\wektoryzacja-eksport\" >nul
@@ -38,9 +52,7 @@ for /d %%V in ("%APPDATA%\GIMP\3.*") do (
 
 if "%FOUND%"=="0" (
   echo Nie znaleziono profilu GIMP 3 w %APPDATA%\GIMP\
-  echo Uruchom GIMP-a raz, zamknij go i uruchom ten instalator ponownie,
-  echo albo skopiuj foldery wtyczek oraz folder "wspolne" recznie do katalogu wtyczek
-  echo (GIMP: Edycja ^> Preferencje ^> Katalogi ^> Wtyczki).
+  echo Uruchom GIMP-a raz, zamknij go i uruchom ten instalator ponownie.
   pause
   exit /b 1
 )

@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
-# Instalator wszystkich wtyczek z repozytorium WtyczkiGimp dla GIMP 3.x (Linux/macOS)
+# Spójny instalator wszystkich wtyczek WtyczkiGimp dla GIMP 3.x (Linux/macOS)
+# Uruchamia instalator.py (menu + flagi CLI); bez Pythona używa trybu awaryjnego.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if command -v python3 >/dev/null 2>&1; then
+  exec python3 "$ROOT/instalator.py" "$@"
+fi
+
+echo "Nie znaleziono python3 — uruchamiam szybką instalację wszystkich wtyczek..."
 PLUGINS=(
   inteligentne-kadrowanie
   usuwanie-tla
@@ -18,7 +25,7 @@ PLUGINS=(
 )
 
 TARGETS=()
-for base in "${HOME}/.config/GIMP" "${HOME}/Library/Application Support/GIMP"; do
+for base in "${HOME}/.config/GIMP" "${HOME}/.var/app/org.gimp.GIMP/config/GIMP" "${HOME}/snap/gimp/current/.config/GIMP" "${HOME}/Library/Application Support/GIMP"; do
   if [ -d "$base" ]; then
     for v in "$base"/3.*; do
       [ -d "$v" ] && TARGETS+=("$v/plug-ins")

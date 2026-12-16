@@ -19,15 +19,36 @@ Zbiór wtyczek w Pythonie dla **GIMP 3.x** (testowane na GIMP 3.2). Każda wtycz
 | [wzory-bezszwowe](wzory-bezszwowe/README.md) | `Filtry › Odwzorowania › Wzór bezszwowy...` | Tworzenie kafelków bezszwowych (przesunięcie z wtapianiem, odbicie lustrzane, wtapianie krawędzi), podgląd 2×2/3×3 i zapis jako wzór GIMP-a | brak |
 | [generatory](generatory/README.md) | `Filtry › Renderowanie › Generatory (QR, kody, siatki, kalendarz)...` | Kody QR (UTF-8), Code 128, EAN-13, siatki (kwadratowa, izometryczna, heksagonalna, kropkowa), kalendarz miesięczny PL, gilosz/rozeta + eksport SVG/PDF | brak |
 
-## Instalacja
+## Instalacja (spójny instalator dla wszystkich 12 wtyczek)
+
+Repozytorium zawiera wspólny instalator (`instalator.py`) z uruchamiaczami dla Windows (`zainstaluj.bat`) oraz Linux/macOS (`zainstaluj.sh`). Automatycznie wykrywa profile GIMP 3.x (Windows, Linux, Flatpak, Snap, macOS), instaluje lub aktualizuje wybrane wtyczki wraz z modułem `wspolne`, umożliwia ich odinstalowanie oraz sprawdza dostępność opcjonalnych narzędzi AI/OCR.
 
 ### Windows
-Uruchom dwukrotnie plik **`zainstaluj.bat`** — automatycznie skopiuje katalog `wspolne` oraz wszystkie wtyczki do profilu GIMP 3.x (`%APPDATA%\GIMP\3.*\plug-ins\`).
+Uruchom dwukrotnie **`zainstaluj.bat`** — otworzy się interaktywne menu ze statusem wszystkich 12 wtyczek (domyślny Enter instaluje/aktualizuje wszystkie). Jeśli na komputerze nie ma systemowego Pythona, `zainstaluj.bat` automatycznie przełączy się w tryb awaryjny i zainstaluje wszystkie wtyczki.
 
 ### Linux / macOS
 ```bash
 chmod +x zainstaluj.sh
 ./zainstaluj.sh
+```
+
+### Przykłady z wiersza poleceń (CLI)
+```bash
+# Pokaż status wtyczek i opcjonalnych narzędzi AI/OCR
+python instalator.py --status
+
+# Zainstaluj/zaktualizuj wszystkie wtyczki bez pytań
+python instalator.py --wszystkie
+
+# Zainstaluj tylko wybrane wtyczki
+python instalator.py --tylko halftone,mozaika,generatory
+
+# Odinstaluj wybrane albo wszystkie wtyczki z tego repo
+python instalator.py --odinstaluj --tylko ascii-art
+python instalator.py --odinstaluj
+
+# Własny katalog docelowy plug-ins
+python instalator.py --wszystkie --cel "C:\sciezka\do\plug-ins"
 ```
 
 ### Ręczna instalacja pojedynczej wtyczki
